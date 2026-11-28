@@ -15,7 +15,7 @@ A free, installable web app (PWA). Use it on one device with no sign-up, or crea
 - **Share with friends (cloud mode):** sign in, send an invite link, and everyone in the group sees the same expenses live.
 - **Invite by email:** add a friend's email. When they sign in (or sign up) with it, your shared groups and expenses appear in their account automatically.
 - **Claim your name:** if a friend already added you, pick your name when you join and their expenses with you carry over.
-- **Weekly backup reminder:** every 7 days a pop-up offers to save a backup to Google Drive (one tap, optional setup below) or with the phone's share menu (pick "Drive" or "Files").
+- **Weekly backup reminder:** every 7 days a pop-up offers to save a small backup file to the phone (Downloads), or share it (Drive, email…). One-tap Google Drive upload is optional (setup below).
 - **Splash screen and logo** while the app starts.
 - **Backup:** export and import your data as a JSON file.
 - **Works offline** and can be added to your phone's home screen. Supports dark mode.
