@@ -8,7 +8,7 @@ A free, installable web app (PWA). Use it on one device with no sign-up, or crea
 
 - **Groups & friends:** make groups like "Baguio Trip" and add members.
 - **Add expenses:** split equally, by exact amounts, or by percent.
-- **Categories:** Food, Transportation, Accommodation, Gift, Groceries, Entertainment, Shopping, Bills, Health, Other.
+- **Categories:** Food, Transportation, Accommodation, Gift, Groceries, Entertainment, Shopping, Bills, Health, Church & Offering, Laundry, Other.
 - **Balances & settle up:** see who owes who. Debts are simplified into the fewest payments.
 - **Activity feed:** grouped by month, with a filter by category.
 - **Spending charts:** per group, plus your own share by category.

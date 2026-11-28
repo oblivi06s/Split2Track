@@ -1342,3 +1342,8 @@ select.input {
   color: var(--muted);
   font-weight: 600;
 }
+
+/* 12 categories: 4 per row = 3 neat rows, with room for the labels */
+.cat-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}

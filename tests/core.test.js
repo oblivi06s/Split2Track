@@ -264,3 +264,10 @@ test('backup reminders are separate per account', () => {
 test('backup file name has the date', () => {
   assert.equal(BackupFile.fileName(new Date(2026, 10, 28)), 'split2track-backup-2026-11-28.json');
 });
+
+test('church and laundry categories exist', () => {
+  assert.equal(Category.byId('church').name, 'Church & Offering');
+  assert.equal(Category.byId('laundry').icon, '🧺');
+  assert.equal(Category.ALL.length, 12);
+  assert.equal(Category.ALL.at(-1), Category.OTHER, '"Other" stays last');
+});

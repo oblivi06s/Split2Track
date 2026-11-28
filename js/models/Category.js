@@ -23,6 +23,8 @@ Category.ENTERTAINMENT = new Category('entertainment', 'Entertainment', 'Fun', '
 Category.SHOPPING = new Category('shopping', 'Shopping', 'Shopping', '🛍️', '#12a1a1');
 Category.UTILITIES = new Category('utilities', 'Bills & Utilities', 'Bills', '💡', '#d4a106');
 Category.HEALTH = new Category('health', 'Health', 'Health', '💊', '#eb5757');
+Category.CHURCH = new Category('church', 'Church & Offering', 'Church', '⛪', '#b5762a');
+Category.LAUNDRY = new Category('laundry', 'Laundry', 'Laundry', '🧺', '#3aa6c9');
 Category.OTHER = new Category('other', 'Other', 'Other', '📦', '#828a99');
 
 Category.ALL = Object.freeze([
@@ -35,5 +37,7 @@ Category.ALL = Object.freeze([
   Category.SHOPPING,
   Category.UTILITIES,
   Category.HEALTH,
+  Category.CHURCH,
+  Category.LAUNDRY,
   Category.OTHER,
 ]);
