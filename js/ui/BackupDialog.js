@@ -7,7 +7,6 @@ import { BackupFile } from '../services/BackupFile.js';
  * Ways to save:
  *  1. Save to Google Drive (one tap, when a Google client ID is set up)
  *  2. Save the file to this device (main option; the file is tiny)
- *  3. Phone share menu: Drive, Messenger, email, etc.
  */
 export class BackupDialog {
   /**
@@ -56,8 +55,6 @@ export class BackupDialog {
     const days = this.reminder.daysSinceBackup();
     const last =
       days === null ? 'You haven’t made a backup yet.' : days === 0 ? 'Last backup: today.' : `Last backup: ${days} day${days === 1 ? '' : 's'} ago.`;
-    const file = this.backupFile.create();
-    const canShare = BackupFile.canShare(file);
 
     const buttons = [];
     if (this.drive) {
@@ -71,13 +68,6 @@ export class BackupDialog {
       h('button', { type: 'button', class: `btn ${this.drive ? 'secondary' : 'primary'} block`, onClick: () => this.#saveToDevice() },
         h('span', { 'aria-hidden': 'true' }, '⬇️'), ' Save to this phone'),
     );
-    // Extra option on phones: share menu (Drive, Messenger, email…)
-    if (canShare) {
-      buttons.push(
-        h('button', { type: 'button', class: 'btn secondary block', onClick: () => this.#share() },
-          h('span', { 'aria-hidden': 'true' }, '📤'), ' Share or send to Drive'),
-      );
-    }
     buttons.push(h('button', { type: 'button', class: 'btn link-like block', onClick: () => this.#later() }, this.weekly ? 'Remind me tomorrow' : 'Not now'));
 
     clear(this.body);
@@ -113,14 +103,6 @@ export class BackupDialog {
   #saveToDevice() {
     BackupFile.download(this.backupFile.create());
     this.#success('Backup saved to this phone’s Downloads. On iPhone, find it in the Files app → Downloads.');
-  }
-
-  async #share() {
-    try {
-      if (await BackupFile.share(this.backupFile.create())) this.#success('Backup shared. 👍');
-    } catch {
-      this.#showChoices('Sharing didn’t work here. Use “Save to this phone” instead.');
-    }
   }
 
   #success(message, link = null) {
