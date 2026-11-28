@@ -223,3 +223,44 @@ test('percent split: typing one percentage fills in the rest', () => {
   const result = SplitStrategy.for('percent').split(1000, { participantIds: ['a', 'b', 'c', 'd'], values: { a: '0', ...thirds } });
   assert.ok(result.ok);
 });
+
+import { BackupReminder } from '../js/services/BackupReminder.js';
+import { BackupFile } from '../js/services/BackupFile.js';
+
+class MemoryStore {
+  constructor() { this.map = new Map(); }
+  getItem(k) { return this.map.has(k) ? this.map.get(k) : null; }
+  setItem(k, v) { this.map.set(k, String(v)); }
+}
+
+test('weekly backup reminder: first after 7 days, then 7 days after each backup', () => {
+  const DAY = 86400000;
+  const r = new BackupReminder('user-1', new MemoryStore());
+  const start = Date.UTC(2026, 10, 1);
+  assert.equal(r.isDue({ now: start }), false, 'first visit just starts the clock');
+  assert.equal(r.isDue({ now: start + 6 * DAY }), false);
+  assert.equal(r.isDue({ now: start + 7 * DAY }), true);
+  assert.equal(r.isDue({ now: start + 7 * DAY, hasData: false }), false, 'no reminder when there is nothing to save');
+
+  r.snooze(start + 7 * DAY);
+  assert.equal(r.isDue({ now: start + 7 * DAY + 3600000 }), false, 'snoozed');
+  assert.equal(r.isDue({ now: start + 8 * DAY }), true, 'asks again the next day');
+
+  r.markBackedUp(start + 8 * DAY);
+  assert.equal(r.daysSinceBackup(start + 10 * DAY), 2);
+  assert.equal(r.isDue({ now: start + 14 * DAY }), false);
+  assert.equal(r.isDue({ now: start + 15 * DAY }), true);
+});
+
+test('backup reminders are separate per account', () => {
+  const storage = new MemoryStore();
+  const a = new BackupReminder('a', storage);
+  const b = new BackupReminder('b', storage);
+  a.markBackedUp(1000);
+  assert.equal(a.lastBackupAt, 1000);
+  assert.equal(b.lastBackupAt, null);
+});
+
+test('backup file name has the date', () => {
+  assert.equal(BackupFile.fileName(new Date(2026, 10, 28)), 'split2track-backup-2026-11-28.json');
+});

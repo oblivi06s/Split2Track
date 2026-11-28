@@ -3,7 +3,9 @@ import { LocalStorageAdapter, MemoryStorageAdapter } from './storage/StorageAdap
 import { CloudService } from './cloud/CloudService.js';
 import { CloudStorageAdapter } from './cloud/CloudStorageAdapter.js';
 import { CloudSync } from './cloud/CloudSync.js';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+import { SUPABASE_URL, SUPABASE_KEY, GOOGLE_CLIENT_ID } from './config.js';
+import { BackupReminder } from './services/BackupReminder.js';
+import { GoogleDriveUploader } from './cloud/GoogleDriveUploader.js';
 import { App } from './ui/App.js';
 import { MODE_KEY } from './ui/views/AuthView.js';
 import { toast } from './ui/components.js';
@@ -21,7 +23,8 @@ async function boot() {
 
   if (!cloudAvailable || readMode() === 'local') {
     const store = new AppStore(new LocalStorageAdapter());
-    new App(root, store, { mode: 'local', cloudAvailable }).start();
+    const backup = { reminder: new BackupReminder('local'), drive: new GoogleDriveUploader({ clientId: GOOGLE_CLIENT_ID }) };
+    new App(root, store, { mode: 'local', cloudAvailable, backup }).start();
     return;
   }
 
@@ -43,7 +46,12 @@ async function boot() {
   const adapter = new CloudStorageAdapter(userId);
   const store = new AppStore(adapter);
   const sync = new CloudSync({ service, store, adapter, userId, onError: (message) => toast(message) });
-  const app = new App(root, store, { mode: 'cloud', service, sync, user: session.user, cloudAvailable });
+  const backup = {
+    reminder: new BackupReminder(userId),
+    // Google may ask which account to use; we suggest the one you signed up with.
+    drive: new GoogleDriveUploader({ clientId: GOOGLE_CLIENT_ID, loginHint: session.user.email ?? '' }),
+  };
+  const app = new App(root, store, { mode: 'cloud', service, sync, user: session.user, cloudAvailable, backup });
   app.start();
   sync.start();
   service.onAuthChange((event) => {
@@ -59,10 +67,23 @@ function readMode() {
   }
 }
 
-boot().catch((error) => {
-  console.error(error);
-  document.getElementById('app').textContent = `Split2Track could not start: ${error.message}`;
-});
+/** Fades out the splash screen. It stays at least a moment so it doesn't flash. */
+function hideSplash() {
+  const splash = document.getElementById('splash');
+  if (!splash) return;
+  const wait = Math.max(0, 900 - performance.now());
+  setTimeout(() => {
+    splash.classList.add('hide');
+    setTimeout(() => splash.remove(), 400);
+  }, wait);
+}
+
+boot()
+  .catch((error) => {
+    console.error(error);
+    document.getElementById('app').textContent = `Split2Track could not start: ${error.message}`;
+  })
+  .finally(hideSplash);
 
 // Offline support + "Add to Home Screen".
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

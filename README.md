@@ -15,6 +15,8 @@ A free, installable web app (PWA). Use it on one device with no sign-up, or crea
 - **Share with friends (cloud mode):** sign in, send an invite link, and everyone in the group sees the same expenses live.
 - **Invite by email:** add a friend's email. When they sign in (or sign up) with it, your shared groups and expenses appear in their account automatically.
 - **Claim your name:** if a friend already added you, pick your name when you join and their expenses with you carry over.
+- **Weekly backup reminder:** every 7 days a pop-up offers to save a backup to Google Drive (one tap, optional setup below) or with the phone's share menu (pick "Drive" or "Files").
+- **Splash screen and logo** while the app starts.
 - **Backup:** export and import your data as a JSON file.
 - **Works offline** and can be added to your phone's home screen. Supports dark mode.
 
@@ -58,6 +60,18 @@ The security rules in `schema.sql` make sure people only see groups they belong 
 psql -v ON_ERROR_STOP=1 -f supabase/tests/supabase_stub.sql -f supabase/schema.sql -f supabase/tests/rls_test.sql
 ```
 
+## Google Drive backups (optional, free)
+
+Without this, the weekly pop-up uses the phone's share menu (you can tap "Drive" there). With it, the pop-up gets a one-tap **Save to Google Drive** button that saves into a "Split2Track Backups" folder.
+
+1. Go to https://console.cloud.google.com and create a project named `Split2Track`.
+2. **APIs & Services → Library**: search "Google Drive API" and click **Enable**.
+3. **Google Auth Platform → Branding**: app name `Split2Track`, your email as support and contact email.
+4. **Audience**: choose **External**. While it says "Testing", add each user's Google email under **Test users** (up to 100).
+5. **Data access → Add or remove scopes**: add `.../auth/drive.file` (only files this app creates). Save.
+6. **Clients → Create client**: type **Web application**. Under **Authorized JavaScript origins** add `https://oblivi06s.github.io`. Create, then copy the **Client ID**.
+7. Put it in `js/config.js` as `GOOGLE_CLIENT_ID`. The client ID is public; there is no secret to store.
+
 ## Project structure (OOP + modules)
 
 ```
@@ -73,6 +87,9 @@ js/
 │   ├── Money.js         Cents-based money parsing and formatting
 │   ├── SplitStrategy.js Strategy pattern: Equal / Exact / Percent splits
 │   ├── BalanceService.js Net balances, debt simplification, category totals
+│   ├── SplitAutofill.js  Fills in the rest of an exact/percent split
+│   ├── BackupReminder.js When the weekly backup pop-up is due
+│   ├── BackupFile.js     Makes the backup file, share menu / download
 │   └── SampleData.js    Demo data
 ├── storage/           Saving data
 │   ├── StorageAdapter.js Interface + LocalStorage and Memory versions
@@ -81,7 +98,8 @@ js/
 │   ├── CloudService.js  All network calls (login, data, invites, live updates)
 │   ├── RemoteMapper.js  App data <-> database rows, and "what changed" diffs
 │   ├── CloudStorageAdapter.js  Offline copy + last confirmed server version
-│   └── CloudSync.js     Uploads changes, downloads updates, handles offline
+│   ├── CloudSync.js     Uploads changes, downloads updates, handles offline
+│   └── GoogleDriveUploader.js  One-tap backup to Google Drive
 ├── vendor/            supabase-js browser build (MIT)
 ├── config.js          Supabase URL + publishable key
 └── ui/                Screens

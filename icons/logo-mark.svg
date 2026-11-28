@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Split2Track logo">
+  <defs>
+    <linearGradient id="s2t-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22c7a6"/>
+      <stop offset="1" stop-color="#0a7563"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#s2t-bg)"/>
+  <!-- A coin split in two: "split" -->
+  <g transform="translate(256 262) rotate(-18)">
+    <path d="M -18 -148 A 148 148 0 0 0 -18 148 Z" fill="#ffffff"/>
+    <path d="M 18 -148 A 148 148 0 0 1 18 148 Z" fill="#ffffff" fill-opacity="0.9"/>
+  </g>
+  <!-- A rising line with an arrow: "track" -->
+  <g transform="translate(256 262) rotate(-18)">
+    <polyline points="40,66 76,28 102,50 136,12" fill="none" stroke="#0b7a67" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline points="108,10 138,8 138,40" fill="none" stroke="#0b7a67" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- The "2": a small badge -->
+  <circle cx="392" cy="122" r="58" fill="#ffd166"/>
+  <text x="392" y="145" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, Helvetica, sans-serif" font-size="70" font-weight="800" fill="#0a5e50">2</text>
+</svg>

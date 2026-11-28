@@ -63,7 +63,8 @@ export class AccountView extends View {
               'div',
               { class: 'pad button-col' },
               h('p', { class: 'muted small' }, 'Your data is saved to your account and shared with your groups.'),
-              button('⬇️ Export backup', () => this.#export(), { kind: 'secondary', block: true }),
+              this.#backupStatus(),
+              button('🗂️ Back up now', () => this.app.openBackup(), { block: true }),
               button('✨ Load sample data', () => this.#sample(), { kind: 'secondary', block: true }),
             ),
           )
@@ -72,8 +73,9 @@ export class AccountView extends View {
             h(
               'div',
               { class: 'pad button-col' },
-              h('p', { class: 'muted small' }, 'Data is saved in this browser only. Export a backup to move it to another phone.'),
-              button('⬇️ Export backup', () => this.#export(), { kind: 'secondary', block: true }),
+              h('p', { class: 'muted small' }, 'Data is saved in this browser only. Back up to move it to another phone.'),
+              this.#backupStatus(),
+              button('🗂️ Back up now', () => this.app.openBackup(), { block: true }),
               this.#importButton(),
               button('✨ Load sample data', () => this.#sample(), { kind: 'secondary', block: true }),
               button('Erase all data', () => this.#erase(), { kind: 'danger', block: true }),
@@ -81,6 +83,15 @@ export class AccountView extends View {
           ),
       h('p', { class: 'muted small center' }, 'Split2Track v1.0 · Made by John Michael Jabuen'),
     );
+  }
+
+  /** "Last backup: 3 days ago" line. */
+  #backupStatus() {
+    const days = this.app.backup?.reminder.daysSinceBackup();
+    let text = 'No backup yet. You’ll get a reminder every week.';
+    if (days === 0) text = '✓ Last backup: today';
+    else if (days !== null && days !== undefined) text = `Last backup: ${days} day${days === 1 ? '' : 's'} ago`;
+    return h('p', { class: `small ${days !== null && days !== undefined && days < 8 ? 'pos' : 'muted'}` }, text);
   }
 
   /** Sign in / sign out area. */
@@ -123,16 +134,6 @@ export class AccountView extends View {
     await this.app.service.signOut();
     location.hash = '';
     location.reload();
-  }
-
-  #export() {
-    const blob = new Blob([JSON.stringify(this.store.toJSON(), null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = h('a', { href: url, download: `split2track-backup-${new Date().toISOString().slice(0, 10)}.json` });
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   #importButton() {

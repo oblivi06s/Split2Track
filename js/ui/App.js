@@ -14,6 +14,7 @@ import { ActivityView } from './views/ActivityView.js';
 import { AccountView } from './views/AccountView.js';
 import { AuthView, LoadingView } from './views/AuthView.js';
 import { JoinView } from './views/JoinView.js';
+import { BackupDialog } from './BackupDialog.js';
 
 const ROUTES = [
   { path: '/', view: GroupsView },
@@ -54,7 +55,7 @@ export class App {
    * @param {{mode?: 'local'|'cloud'|'auth', service?: object, sync?: object, user?: object, cloudAvailable?: boolean}} options
    *   local = data on this device only, cloud = signed in and syncing, auth = needs sign in
    */
-  constructor(root, store, { mode = 'local', service = null, sync = null, user = null, cloudAvailable = false } = {}) {
+  constructor(root, store, { mode = 'local', service = null, sync = null, user = null, cloudAvailable = false, backup = null } = {}) {
     this.root = root;
     this.store = store;
     this.mode = mode;
@@ -62,6 +63,8 @@ export class App {
     this.sync = sync;
     this.user = user;
     this.cloudAvailable = cloudAvailable;
+    /** {reminder, drive} for the weekly backup pop-up (null on the sign-in screen). */
+    this.backup = backup;
     this.router = new Router(ROUTES, NotFoundView);
     this.current = null;
     this.#buildShell();
@@ -84,6 +87,31 @@ export class App {
       if (this.current instanceof LoadingView && (sync.ready || status === 'offline')) this.reshow();
     });
     this.router.start((match) => this.#show(match));
+  }
+
+  /** Opens the backup pop-up (weekly = the automatic reminder). */
+  openBackup({ weekly = false } = {}) {
+    if (!this.backup) return;
+    new BackupDialog({
+      store: this.store,
+      reminder: this.backup.reminder,
+      drive: this.backup.drive,
+      email: this.user?.email ?? '',
+      weekly,
+      onDone: () => this.current?.live && this.renderCurrent(),
+    }).open();
+  }
+
+  /** Shows the weekly backup pop-up when it's due, but never on top of a form. */
+  #maybeRemindBackup() {
+    clearTimeout(this.backupTimer);
+    if (!this.backup || this.mode === 'auth') return;
+    this.backupTimer = setTimeout(() => {
+      const view = this.current;
+      const calmScreen = view && !view.hideTabs && !(view instanceof OnboardingView || view instanceof LoadingView || view instanceof AuthView);
+      if (!calmScreen || !this.store.me || BackupDialog.isOpen()) return;
+      if (this.backup.reminder.isDue({ hasData: this.store.expensesFor().length > 0 })) this.openBackup({ weekly: true });
+    }, 1500);
   }
 
   /** Show the screen for the current address again (e.g. after onboarding). */
@@ -134,6 +162,7 @@ export class App {
     this.current = new ViewClass(this, params, query);
     this.renderCurrent();
     window.scrollTo(0, 0);
+    this.#maybeRemindBackup();
   }
 
   renderCurrent() {

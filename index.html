@@ -14,10 +14,98 @@
     <meta name="apple-mobile-web-app-title" content="Split2Track" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="stylesheet" href="css/styles.css" />
+    <style>
+      /* Splash screen: shown right away while the app starts. */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: linear-gradient(160deg, #22c7a6 0%, #0f8f78 55%, #0a6b5b 100%);
+        color: #fff;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        transition: opacity 0.35s ease, visibility 0.35s;
+      }
+      #splash.hide {
+        opacity: 0;
+        visibility: hidden;
+      }
+      #splash .splash-logo {
+        border-radius: 26px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+        animation: splash-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+      }
+      #splash .splash-name {
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        animation: splash-up 0.5s 0.15s ease both;
+      }
+      #splash .splash-name span {
+        color: #ffd166;
+      }
+      #splash .splash-tag {
+        font-size: 0.95rem;
+        opacity: 0.85;
+        animation: splash-up 0.5s 0.25s ease both;
+      }
+      #splash .splash-dots {
+        display: flex;
+        gap: 8px;
+        margin-top: 18px;
+      }
+      #splash .splash-dots i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #fff;
+        opacity: 0.4;
+        animation: splash-dot 1s infinite ease-in-out;
+      }
+      #splash .splash-dots i:nth-child(2) { animation-delay: 0.15s; }
+      #splash .splash-dots i:nth-child(3) { animation-delay: 0.3s; }
+      @keyframes splash-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      @keyframes splash-up { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+      @keyframes splash-dot { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
+      @media (prefers-reduced-motion: reduce) {
+        #splash *, #splash { animation: none !important; transition: none !important; }
+      }
+    </style>
     <script src="js/vendor/supabase-2.117.3.js" defer></script>
     <script type="module" src="js/main.js"></script>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="Loading Split2Track">
+      <svg class="splash-logo" width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">
+        <defs>
+          <linearGradient id="splash-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#22c7a6"/>
+            <stop offset="1" stop-color="#0a7563"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#splash-bg)"/>
+        <!-- A coin split in two: "split" -->
+        <g transform="translate(256 262) rotate(-18)">
+          <path d="M -18 -148 A 148 148 0 0 0 -18 148 Z" fill="#ffffff"/>
+          <path d="M 18 -148 A 148 148 0 0 1 18 148 Z" fill="#ffffff" fill-opacity="0.9"/>
+        </g>
+        <!-- A rising line with an arrow: "track" -->
+        <g transform="translate(256 262) rotate(-18)">
+          <polyline points="40,66 76,28 102,50 136,12" fill="none" stroke="#0b7a67" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="108,10 138,8 138,40" fill="none" stroke="#0b7a67" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <!-- The "2": a small badge -->
+        <circle cx="392" cy="122" r="58" fill="#ffd166"/>
+        <text x="392" y="145" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, Helvetica, sans-serif" font-size="70" font-weight="800" fill="#0a5e50">2</text>
+      </svg>
+      <div class="splash-name">Split<span>2</span>Track</div>
+      <div class="splash-tag">Split bills. Track every peso.</div>
+      <div class="splash-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
     <a class="skip-link" href="#main">Skip to content</a>
     <div id="app" class="app">
       <noscript>Split2Track needs JavaScript turned on.</noscript>
