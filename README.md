@@ -11,7 +11,7 @@ A free, installable web app (PWA). Use it on one device with no sign-up, or crea
 - **Categories:** Food, Transportation, Accommodation, Gift, Groceries, Entertainment, Shopping, Bills, Health, Church & Offering, Laundry, Other.
 - **Balances & settle up:** see who owes who. Debts are simplified into the fewest payments.
 - **Activity feed:** grouped by month, with a filter by category.
-- **Spending charts:** per group, plus your own share by category.
+- **Spending charts by month:** per group (group total or your share), plus your own share across everything. Pick any month or "All time".
 - **Share with friends (cloud mode):** sign in, send an invite link, and everyone in the group sees the same expenses live.
 - **Invite by email:** add a friend's email. When they sign in (or sign up) with it, your shared groups and expenses appear in their account automatically.
 - **Claim your name:** if a friend already added you, pick your name when you join and their expenses with you carry over.

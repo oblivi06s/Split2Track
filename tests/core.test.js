@@ -271,3 +271,20 @@ test('church and laundry categories exist', () => {
   assert.equal(Category.ALL.length, 12);
   assert.equal(Category.ALL.at(-1), Category.OTHER, '"Other" stays last');
 });
+
+import { MonthPeriod } from '../js/services/MonthPeriod.js';
+
+test('month period: filter, move between months, all time', () => {
+  const nov = new MonthPeriod('2026-11');
+  const items = [{ date: '2026-11-03' }, { date: '2026-10-31' }, { date: '2026-11-30' }, { date: '2025-11-05' }];
+  assert.equal(nov.filter(items).length, 2);
+  assert.equal(MonthPeriod.all().filter(items).length, 4);
+  assert.equal(nov.previous().key, '2026-10');
+  assert.equal(new MonthPeriod('2026-01').previous().key, '2025-12');
+  assert.equal(new MonthPeriod('2026-12').next().key, '2027-01');
+  assert.equal(MonthPeriod.current(new Date(2026, 10, 30)).key, '2026-11');
+  assert.equal(nov.isCurrentOrLater(new Date(2026, 10, 30)), true);
+  assert.equal(nov.previous().isCurrentOrLater(new Date(2026, 10, 30)), false);
+  assert.equal(MonthPeriod.all().label(), 'All time');
+  assert.throws(() => new MonthPeriod('2026-13'));
+});

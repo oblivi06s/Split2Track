@@ -1,6 +1,7 @@
 import { h } from '../dom.js';
 import { View } from '../View.js';
-import { section, row, avatar, expenseRow, paymentRow, emptyState, categoryBreakdown, toast } from '../components.js';
+import { section, row, avatar, expenseRow, paymentRow, emptyState, categoryBreakdown, periodPicker, toast } from '../components.js';
+import { MonthPeriod } from '../../services/MonthPeriod.js';
 import { segmented, linkButton, button } from '../forms.js';
 import { BalanceService } from '../../services/BalanceService.js';
 
@@ -10,6 +11,8 @@ export class GroupDetailView extends View {
     super(...args);
     this.pane = this.query.get('pane') ?? 'expenses';
     this.showInvite = false;
+    this.period = MonthPeriod.current(); // Spending tab: which month
+    this.scope = 'group'; // Spending tab: 'group' total or 'mine' (my share)
   }
 
   get isCloud() {
@@ -62,7 +65,7 @@ export class GroupDetailView extends View {
     const panes = {
       expenses: () => this.#expensesPane(expenses, payments, canAdd),
       balances: () => this.#balancesPane(net, transfers),
-      spending: () => section('Where the money went', h('div', { class: 'pad' }, categoryBreakdown(BalanceService.categoryTotals(expenses), this.store.currency))),
+      spending: () => this.#spendingPane(expenses),
     };
 
     return h(
@@ -72,7 +75,13 @@ export class GroupDetailView extends View {
         'div',
         { class: 'card pad group-head' },
         h('span', { class: 'emoji-tile big', 'aria-hidden': 'true' }, group.emoji),
-        h('div', {}, h('h2', { class: 'group-name' }, group.name), status, h('div', { class: 'muted small' }, `Group spending: ${this.money(total)}`)),
+        h(
+          'div',
+          {},
+          h('h2', { class: 'group-name' }, group.name),
+          status,
+          h('div', { class: 'muted small' }, `This month: ${this.money(MonthPeriod.current().filter(expenses).reduce((acc, e) => acc + e.amountCents, 0))} · All time: ${this.money(total)}`),
+        ),
       ),
       this.isCloud && this.showInvite ? this.#inviteCard(group) : null,
       canAdd
@@ -147,6 +156,49 @@ export class GroupDetailView extends View {
         { class: 'button-row' },
         button('Copy link', copy, { kind: 'secondary' }),
         typeof navigator.share === 'function' ? button('Share…', share) : button('Done', () => this.#toggleInvite()),
+      ),
+    );
+  }
+
+  /** Spending by category for one month (or all time), for the group or just me. */
+  #spendingPane(expenses) {
+    const meId = this.store.me.id;
+    const inPeriod = this.period.filter(expenses);
+    const totals = BalanceService.categoryTotals(inPeriod, this.scope === 'mine' ? meId : null);
+    const when = this.period.isAll ? 'yet' : `in ${this.period.label()}`;
+    return h(
+      'div',
+      {},
+      h(
+        'div',
+        { class: 'spending-controls' },
+        segmented(
+          [
+            { value: 'group', label: 'Group total' },
+            { value: 'mine', label: 'My share' },
+          ],
+          this.scope,
+          (value) => {
+            this.scope = value;
+            this.refresh();
+          },
+          'Whose spending',
+        ),
+        periodPicker(this.period, (period) => {
+          this.period = period;
+          this.refresh();
+        }, MonthPeriod),
+      ),
+      section(
+        this.scope === 'mine' ? 'Your share by category' : 'Group spending by category',
+        h(
+          'div',
+          { class: 'pad' },
+          categoryBreakdown(totals, this.store.currency, {
+            emptyTitle: `No spending ${when}`,
+            emptyText: this.period.isAll ? 'Add an expense to see where the money goes.' : 'Try another month or “All time”.',
+          }),
+        ),
       ),
     );
   }

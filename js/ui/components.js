@@ -113,9 +113,9 @@ export function paymentRow(payment, store, { onDelete } = {}) {
 }
 
 /** Donut chart + bars showing spending per category. */
-export function categoryBreakdown(totals, currency) {
+export function categoryBreakdown(totals, currency, { emptyTitle = 'No spending yet', emptyText = 'Add an expense to see where the money goes.' } = {}) {
   if (!totals.length) {
-    return emptyState('📊', 'No spending yet', 'Add an expense to see where the money goes.');
+    return emptyState('📊', emptyTitle, emptyText);
   }
   const grand = totals.reduce((acc, t) => acc + t.cents, 0);
   let start = 0;
@@ -153,6 +153,32 @@ export function categoryBreakdown(totals, currency) {
           h('div', { class: 'bar-track' }, h('div', { class: 'bar-fill', style: { width: `${pct}%`, background: t.category.color } })),
         );
       }),
+    ),
+  );
+}
+
+/**
+ * Month picker: ‹ November 2026 ›  [All time]
+ * @param {import('../services/MonthPeriod.js').MonthPeriod} period
+ * @param {(period) => void} onChange
+ * @param {typeof import('../services/MonthPeriod.js').MonthPeriod} MonthPeriod
+ */
+export function periodPicker(period, onChange, MonthPeriod) {
+  const shown = period.isAll ? MonthPeriod.current() : period;
+  return h(
+    'div',
+    { class: 'period-picker', role: 'group', 'aria-label': 'Choose month' },
+    h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Previous month', disabled: period.isAll, onClick: () => onChange(shown.previous()) }, '‹'),
+    h(
+      'button',
+      { type: 'button', class: `period-label ${period.isAll ? 'dim' : ''}`, onClick: () => period.isAll && onChange(MonthPeriod.current()) },
+      period.isAll ? 'All time' : period.label(),
+    ),
+    h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Next month', disabled: period.isAll || period.isCurrentOrLater(), onClick: () => onChange(shown.next()) }, '›'),
+    h(
+      'button',
+      { type: 'button', class: `chip ${period.isAll ? 'active' : ''}`, 'aria-pressed': period.isAll ? 'true' : 'false', onClick: () => onChange(period.isAll ? MonthPeriod.current() : MonthPeriod.all()) },
+      'All time',
     ),
   );
 }

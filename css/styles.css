@@ -1347,3 +1347,68 @@ select.input {
 .cat-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+
+/* ---------- Month picker ---------- */
+.spending-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.spending-controls .segmented {
+  margin: 0;
+}
+
+.period-picker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.period-picker .icon-btn {
+  font-size: 1.6rem;
+  min-width: 44px;
+  height: 44px;
+}
+
+.period-picker .icon-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.period-label {
+  flex: 1;
+  border: 0;
+  background: none;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 8px 4px;
+}
+
+.period-label.dim {
+  color: var(--muted);
+}
+
+.chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.period-note {
+  margin: 4px 0 12px;
+  text-align: center;
+}

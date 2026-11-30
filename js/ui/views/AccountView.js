@@ -1,6 +1,7 @@
 import { h } from '../dom.js';
 import { View } from '../View.js';
-import { section, avatar, categoryBreakdown, toast } from '../components.js';
+import { section, avatar, categoryBreakdown, periodPicker, toast } from '../components.js';
+import { MonthPeriod } from '../../services/MonthPeriod.js';
 import { field, textInput, selectInput, button } from '../forms.js';
 import { Money } from '../../services/Money.js';
 import { BalanceService } from '../../services/BalanceService.js';
@@ -30,7 +31,8 @@ export class AccountView extends View {
       }
     });
 
-    const myTotals = BalanceService.categoryTotals(this.store.expensesFor(), me.id);
+    this.period ??= MonthPeriod.current();
+    const myTotals = BalanceService.categoryTotals(this.period.filter(this.store.expensesFor()), me.id);
 
     return h(
       'div',
@@ -55,7 +57,22 @@ export class AccountView extends View {
         ),
       ),
       this.#accountSection(),
-      section('Your share of spending', h('div', { class: 'pad' }, categoryBreakdown(myTotals, this.store.currency))),
+      section(
+        'Your share of spending',
+        h(
+          'div',
+          { class: 'pad' },
+          periodPicker(this.period, (period) => {
+            this.period = period;
+            this.refresh();
+          }, MonthPeriod),
+          h('p', { class: 'muted small period-note' }, 'Your part of every expense, across all groups and friends.'),
+          categoryBreakdown(myTotals, this.store.currency, {
+            emptyTitle: this.period.isAll ? 'No spending yet' : `No spending in ${this.period.label()}`,
+            emptyText: this.period.isAll ? 'Add an expense to see where the money goes.' : 'Try another month or “All time”.',
+          }),
+        ),
+      ),
       this.app.mode === 'cloud'
         ? section(
             'Your data',

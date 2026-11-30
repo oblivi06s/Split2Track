@@ -1,6 +1,6 @@
 // Service worker: lets the app open with no internet after the first visit.
 // Bump VERSION whenever you deploy changes so phones get the new files.
-const VERSION = 'split2track-v10';
+const VERSION = 'split2track-v11';
 
 const FILES = [
   './',
@@ -31,6 +31,7 @@ const FILES = [
   './js/services/SampleData.js',
   './js/services/SplitAutofill.js',
   './js/services/BackupReminder.js',
+  './js/services/MonthPeriod.js',
   './js/services/BackupFile.js',
   './js/cloud/GoogleDriveUploader.js',
   './js/ui/BackupDialog.js',
