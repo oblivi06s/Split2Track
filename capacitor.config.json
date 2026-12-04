@@ -1,0 +1,12 @@
+{
+  "appId": "com.split2track.app",
+  "appName": "Split2Track",
+  "webDir": "native/www",
+  "server": {
+    "url": "https://oblivi06s.github.io/Split2Track/",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "backgroundColor": "#0f8f78"
+  }
+}

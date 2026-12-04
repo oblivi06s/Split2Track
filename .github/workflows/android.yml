@@ -1,0 +1,90 @@
+# Builds the Split2Track Android app (APK) and publishes it as a download:
+#   https://github.com/oblivi06s/Split2Track/releases/download/android-latest/Split2Track.apk
+#
+# The app opens the live website, so normal updates don't need a new APK.
+# Rebuild only when the Android shell changes (or run it by hand from the Actions tab).
+#
+# Signing: if the repo has the SPLIT2TRACK_KEYSTORE_* secrets, the APK is signed with
+# that permanent key (new APKs install over old ones). Without them, a test key is used.
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'native/**'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install and test
+        run: |
+          npm ci
+          npm test
+
+      - name: Copy web shell into the Android project
+        run: npx cap sync android
+
+      - name: Build APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SPLIT2TRACK_KEYSTORE_BASE64 }}
+          SPLIT2TRACK_KEYSTORE_PASSWORD: ${{ secrets.SPLIT2TRACK_KEYSTORE_PASSWORD }}
+          SPLIT2TRACK_KEY_ALIAS: ${{ secrets.SPLIT2TRACK_KEY_ALIAS }}
+          SPLIT2TRACK_KEY_PASSWORD: ${{ secrets.SPLIT2TRACK_KEY_PASSWORD }}
+          SPLIT2TRACK_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            export SPLIT2TRACK_KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../Split2Track.apk
+            echo "SIGNING=permanent key" >> "$GITHUB_ENV"
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../Split2Track.apk
+            echo "SIGNING=test key (uninstall the old app before installing a new APK)" >> "$GITHUB_ENV"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Split2Track-apk
+          path: Split2Track.apk
+
+      - name: Publish download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest Split2Track.apk \
+            --title "Split2Track for Android" \
+            --notes "Download **Split2Track.apk**, open it on your Android phone, and allow installing from this source when asked. Signed with: ${SIGNING}. Build #${{ github.run_number }}." \
+            --latest

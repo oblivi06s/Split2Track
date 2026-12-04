@@ -7,6 +7,9 @@ import { Money } from '../../services/Money.js';
 import { BalanceService } from '../../services/BalanceService.js';
 import { SampleData } from '../../services/SampleData.js';
 import { MODE_KEY } from './AuthView.js';
+import { BackupFile } from '../../services/BackupFile.js';
+
+const ANDROID_APK_URL = 'https://github.com/oblivi06s/Split2Track/releases/download/android-latest/Split2Track.apk';
 
 /** Profile, currency, your spending, and backup tools. */
 export class AccountView extends View {
@@ -57,6 +60,7 @@ export class AccountView extends View {
         ),
       ),
       this.#accountSection(),
+      this.#androidAppSection(),
       section(
         'Your share of spending',
         h(
@@ -99,6 +103,21 @@ export class AccountView extends View {
             ),
           ),
       h('p', { class: 'muted small center' }, 'Split2Track v1.0 · Made by John Michael Jabuen'),
+    );
+  }
+
+  /** On Android phones (in the browser, not the app): link to download the Android app. */
+  #androidAppSection() {
+    const isAndroid = /Android/i.test(globalThis.navigator?.userAgent ?? '');
+    if (!isAndroid || BackupFile.isNativeApp) return null;
+    return section(
+      'Android app',
+      h(
+        'div',
+        { class: 'pad button-col' },
+        h('p', { class: 'muted small' }, 'Install Split2Track as an Android app. After downloading, open the file and allow installing when your phone asks.'),
+        h('a', { class: 'btn primary block', href: ANDROID_APK_URL }, '📱 Download the Android app'),
+      ),
     );
   }
 

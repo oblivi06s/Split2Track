@@ -37,6 +37,37 @@ export class BackupFile {
     }
   }
 
+  /** True inside the Android app (Capacitor), where browser downloads don't work. */
+  static get isNativeApp() {
+    return Boolean(globalThis.Capacitor?.isNativePlatform?.());
+  }
+
+  /**
+   * Saves the file on this device.
+   * Android app: Documents/Split2Track/<name>. Browser: normal download.
+   * @returns {Promise<string>} where it went, in plain words
+   */
+  static async saveToDevice(file) {
+    if (!BackupFile.isNativeApp) {
+      BackupFile.download(file);
+      return 'your Downloads';
+    }
+    const call = (method, options = {}) => globalThis.Capacitor.nativePromise('Filesystem', method, options);
+    try {
+      await call('requestPermissions'); // only needed on Android 10 and older
+    } catch {
+      /* newer Android: no permission needed */
+    }
+    await call('writeFile', {
+      path: `Split2Track/${file.name}`,
+      data: await file.text(),
+      directory: 'DOCUMENTS',
+      encoding: 'utf8',
+      recursive: true,
+    });
+    return 'Documents → Split2Track';
+  }
+
   static download(file) {
     const url = URL.createObjectURL(file);
     const link = document.createElement('a');

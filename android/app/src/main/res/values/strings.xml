@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Split2Track</string>
+    <string name="title_activity_main">Split2Track</string>
+    <string name="package_name">com.split2track.app</string>
+    <string name="custom_url_scheme">com.split2track.app</string>
+</resources>

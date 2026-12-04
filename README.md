@@ -60,6 +60,16 @@ The security rules in `schema.sql` make sure people only see groups they belong 
 psql -v ON_ERROR_STOP=1 -f supabase/tests/supabase_stub.sql -f supabase/schema.sql -f supabase/tests/rls_test.sql
 ```
 
+## Android app (APK)
+
+The Android app is a thin native shell (Capacitor 8) that opens the live site, so website updates reach the app automatically.
+
+- **Download:** https://github.com/oblivi06s/Split2Track/releases/download/android-latest/Split2Track.apk (also linked in the app's Account page on Android phones).
+- **Install:** open the downloaded file and allow "Install unknown apps" for your browser or Files app when Android asks.
+- **Build:** GitHub Actions (`.github/workflows/android.yml`) builds the APK whenever `android/`, `native/` or `capacitor.config.json` change, or by hand from the **Actions** tab → **Android APK** → **Run workflow**.
+- **Icons:** made from `assets/` with `npx @capacitor/assets generate --android`.
+- **Signing:** without secrets, a test key is used, so a new APK only installs after uninstalling the old one. To sign with a permanent key, add these repository secrets: `SPLIT2TRACK_KEYSTORE_BASE64`, `SPLIT2TRACK_KEYSTORE_PASSWORD`, `SPLIT2TRACK_KEY_ALIAS`, `SPLIT2TRACK_KEY_PASSWORD`.
+
 ## Google Drive backups (optional, free)
 
 Without this, the weekly pop-up uses the phone's share menu (you can tap "Drive" there). With it, the pop-up gets a one-tap **Save to Google Drive** button that saves into a "Split2Track Backups" folder.

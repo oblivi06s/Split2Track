@@ -77,7 +77,13 @@ export class BackupDialog {
       h('p', { class: 'muted' }, 'Save a copy of your groups and expenses in case you lose your phone. It takes a few seconds.'),
       h('p', { class: 'small muted' }, last),
       this.drive && this.email ? h('p', { class: 'small muted' }, `Google Drive: ${this.email}`) : null,
-      h('p', { class: 'small hint-box' }, 'The file is small. It goes to your Downloads (on iPhone: Files app → Downloads).'),
+      h(
+        'p',
+        { class: 'small hint-box' },
+        BackupFile.isNativeApp
+          ? 'The file is small. It goes to Documents → Split2Track on this phone.'
+          : 'The file is small. It goes to your Downloads (on iPhone: Files app → Downloads).',
+      ),
       errorText ? h('p', { class: 'form-error', role: 'alert' }, errorText) : null,
       h('div', { class: 'button-col' }, buttons),
     ]);
@@ -100,9 +106,17 @@ export class BackupDialog {
     }
   }
 
-  #saveToDevice() {
-    BackupFile.download(this.backupFile.create());
-    this.#success('Backup saved to this phone’s Downloads. On iPhone, find it in the Files app → Downloads.');
+  async #saveToDevice() {
+    try {
+      const where = await BackupFile.saveToDevice(this.backupFile.create());
+      this.#success(
+        BackupFile.isNativeApp
+          ? `Backup saved to ${where} on this phone.`
+          : 'Backup saved to this phone’s Downloads. On iPhone, find it in the Files app → Downloads.',
+      );
+    } catch (error) {
+      this.#showChoices(`Couldn’t save the file: ${error?.message ?? error}`);
+    }
   }
 
   #success(message, link = null) {
